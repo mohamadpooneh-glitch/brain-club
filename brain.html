@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>باشگاه مغز</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#1f2430;--muted:#6b7180;--accent:#4f46e5;--accent2:#e8e7fd;--line:#dfe2ec;--ok:#16a34a;--bad:#dc2626;--left:#2563eb;--right:#db2777;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13151b;--card:#1d212a;--text:#eceef3;--muted:#98a0b3;--accent:#818cf8;--accent2:#2a2d4a;--line:#2e3340;--ok:#4ade80;--bad:#f87171;--left:#60a5fa;--right:#f472b6}}
+:root[data-theme="dark"]{--bg:#13151b;--card:#1d212a;--text:#eceef3;--muted:#98a0b3;--accent:#818cf8;--accent2:#2a2d4a;--line:#2e3340;--ok:#4ade80;--bad:#f87171;--left:#60a5fa;--right:#f472b6}
+html{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+main{max-width:540px;margin:0 auto;padding:20px 14px 40px;text-align:center}
+h1{margin:0 0 4px;font-size:1.6rem}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 14px;margin-bottom:14px}
+button{font:inherit;border:0;border-radius:12px;padding:11px 18px;background:var(--accent);color:#fff;cursor:pointer;font-weight:700}
+button.sec{background:var(--accent2);color:var(--accent)}
+button:disabled{opacity:.6;cursor:default}
+.lv{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.lv button{text-align:right;padding:14px 16px}
+.lv small{display:block;font-weight:400;opacity:.9}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:.95rem;margin-bottom:10px}
+.tag{display:inline-block;padding:2px 12px;border-radius:999px;font-size:.9rem;font-weight:700;margin-bottom:8px;color:#fff}
+.tag.L{background:var(--left)}.tag.R{background:var(--right)}.tag.B{background:var(--accent)}
+.q{font-size:1.15rem;margin:6px 0 12px}
+.big{font-size:2rem;font-weight:700;margin:10px 0 16px;letter-spacing:1px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:var(--accent2);color:var(--text);font-size:1.2rem;border:1px solid var(--line)}
+.grid{display:grid;gap:6px;margin:8px auto;max-width:340px}
+.cell{aspect-ratio:1;border-radius:10px;background:var(--accent2);border:1px solid var(--line);padding:0;color:var(--text);font-size:1.5rem;display:flex;align-items:center;justify-content:center}
+.cell.lit{background:var(--accent);border-color:var(--accent)}
+.cell.sel{background:var(--accent);border-color:var(--accent)}
+.cell.right{background:var(--ok);border-color:var(--ok)}
+.cell.wrong{background:var(--bad);border-color:var(--bad)}
+.fb{min-height:1.8em;font-weight:700;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--bad);width:100%;transform-origin:right}
+@keyframes shrink{to{transform:scaleX(0)}}
+.meter{display:flex;align-items:center;gap:8px;margin:8px 0;text-align:right}
+.meter span{width:90px;font-size:.95rem}
+.meter .tr{flex:1;height:14px;background:var(--line);border-radius:8px;overflow:hidden}
+.meter .tr i{display:block;height:100%}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pat{display:grid;gap:3px;width:100%;max-width:110px;margin:0 auto}.pat i{aspect-ratio:1;background:var(--line);border-radius:3px}.pat i.on{background:var(--accent)}.opts button.good{outline:3px solid var(--ok)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function rnd(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+var LV={easy:{n:"آسان",d:"گرم‌کردن مغز"},medium:{n:"متوسط",d:"چالش معقول"},hard:{n:"سخت",d:"برای حرفه‌ای‌ها"}};
+var TYPES=["seq","mem","stroop","math","rot","logic","simon","rev","ops","odd"];
+var SIDE={seq:"L",math:"L",logic:"L",ops:"L",mem:"R",odd:"R",rot:"R",simon:"R",stroop:"B",rev:"B"};
+var INFO={L:"🧠 نیمکره چپ · منطق و محاسبه",R:"🎨 نیمکره راست · تصویر و حافظهٔ دیداری",B:"⚡ هر دو نیمکره · تمرکز و تداخل"};
+var COLORS=[["قرمز","#dc2626"],["آبی","#2563eb"],["سبز","#16a34a"],["زرد","#eab308"],["نارنجی","#ea580c"],["بنفش","#9333ea"]];
+var S={},T1=null,T2=null;
+function clr(){clearTimeout(T1);clearTimeout(T2)}
+function best(lv,v){try{var d=JSON.parse(localStorage.getItem("brainbest")||"{}");if(v!=null&&(d[lv]||0)<v){d[lv]=v;localStorage.setItem("brainbest",JSON.stringify(d))}return d[lv]||0}catch(e){return 0}}
+
+function menu(){
+ clr();
+ var h='<h1>🧠 باشگاه مغز</h1><p class="sub">۲۰ مرحله و ۱۰ نوع بازی با تمرین‌های منطقی و تصویری برای هر دو نیمکرهٔ مغز</p><div class="card"><b>سطح را انتخاب کن</b><div class="lv">';
+ Object.keys(LV).forEach(function(k){h+='<button data-lv="'+k+'">'+LV[k].n+'<small>'+LV[k].d+(best(k)?' · رکورد: '+best(k):'')+'</small></button>'});
+ h+='</div></div><div class="card sub" style="text-align:right;margin:0">تمرین‌ها: دنبالهٔ عددی و محاسبهٔ ذهنی (چپ) · حافظهٔ مکانی و تفاوت‌یابی (راست) · رنگ و کلمه و حافظهٔ معکوس (هر دو) · جدید: منطق مقایسه‌ای و علامت‌های گمشده (چپ)، چرخش ذهنی و سیمون (راست)</div>';
+ $("app").innerHTML=h;
+ $("app").querySelectorAll("[data-lv]").forEach(function(b){b.onclick=function(){start(b.dataset.lv)}});
+}
+function start(lv){S={lv:lv,i:0,score:0,L:0,R:0,Ln:0,Rn:0,lock:false};next()}
+function next(){
+ clr();
+ if(S.i>=20)return end();
+ var t=TYPES[S.i%10],side=SIDE[t];
+ S.t=t;S.side=side;S.lock=false;
+ var h='<div class="top"><span>مرحلهٔ '+(S.i+1)+' از ۲۰</span><span>'+LV[S.lv].n+'</span><span>امتیاز: '+S.score+'</span></div><div class="card"><span class="tag '+side+'">'+INFO[side]+'</span><div id="stage"></div><div class="fb" id="fb"></div></div>';
+ $("app").innerHTML=h;
+ ({seq:rSeq,mem:rMem,math:rMath,odd:rOdd,stroop:rStroop,rev:rRev,rot:rRot,logic:rLogic,simon:rSimon,ops:rOps})[t]();
+}
+function done(ok,msg){
+ if(S.lock)return;S.lock=true;clr();
+ var s=S.side,fb=$("fb");
+ if(s!="R"){S.Ln++;if(ok)S.L++}
+ if(s!="L"){S.Rn++;if(ok)S.R++}
+ if(ok)S.score+=10;
+ fb.className="fb "+(ok?"ok":"bad");fb.textContent=ok?"✅ آفرین!":"❌ "+(msg||"نشد");
+ S.i++;T2=setTimeout(next,ok?900:1600);
+}
+function choices(ans,lv){
+ var set=[ans],g=0;
+ while(set.length<4&&g++<200){var v=ans+(rnd(11)-5)*(lv=="easy"?1:rnd(3)+1);if(v>0&&set.indexOf(v)<0)set.push(v)}
+ while(set.length<4)set.push(ans+set.length+10);
+ return shuffle(set);
+}
+function optsHTML(arr){return '<div class="opts">'+arr.map(function(v){return '<button data-v="'+v+'">'+v+'</button>'}).join("")+'</div>'}
+function bindOpts(ans){
+ $("stage").querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){
+  if(S.lock)return;var ok=+b.dataset.v===ans;done(ok,"پاسخ درست: "+ans)}});
+}
+
+function rSeq(){
+ var lv=S.lv,t,a,d,k;
+ if(lv=="easy"){a=rnd(10)+1;d=rnd(4)+2;t=[0,1,2,3,4].map(function(k){return a+d*k})}
+ else if(lv=="medium"){
+  var m=rnd(4);
+  if(m==0){a=rnd(20)+5;d=rnd(7)+5;t=[0,1,2,3,4].map(function(k){return a+d*k})}
+  else if(m==1){a=rnd(3)+1;var r=rnd(2)+2;t=[0,1,2,3,4].map(function(k){return a*Math.pow(r,k)})}
+  else if(m==2){var s=rnd(3)+1;t=[0,1,2,3,4].map(function(k){return (k+s)*(k+s)})}
+  else{a=rnd(10)+2;var x=rnd(4)+2,y=rnd(4)+6;t=[a,a+x,a+x+y,a+2*x+y,a+2*x+2*y]}
+ }else{
+  var m2=rnd(6);
+  if(m2==0){var p=rnd(3)+1,q=rnd(3)+2;t=[p,q];while(t.length<5)t.push(t[t.length-1]+t[t.length-2])}
+  else if(m2==1){a=rnd(8)+2;d=rnd(3)+2;t=[a];var st=d;while(t.length<5){t.push(t[t.length-1]+st);st++}}
+  else if(m2==2){var s2=rnd(2)+1;t=[0,1,2,3,4].map(function(k){return Math.pow(k+s2,3)})}
+  else if(m2==3){a=rnd(4)+1;t=[a];while(t.length<5)t.push(t[t.length-1]*2+1)}
+  else if(m2==4){a=rnd(9)+2;var b0=rnd(30)+20,d1=rnd(5)+3,e1=rnd(5)+4;t=[a,b0,a+d1,b0-e1,a+2*d1]}
+  else{var s3=rnd(4)+1;t=[0,1,2,3,4].map(function(k){return (k+s3)*(k+s3+1)})}
+ }
+ var ans=t[4];
+ $("stage").innerHTML='<div class="q">عدد بعدی دنباله چیست؟</div><div class="big" dir="ltr">'+t.slice(0,4).join(" , ")+' , ?</div>'+optsHTML(choices(ans,lv));
+ bindOpts(ans);
+}
+function rMath(){
+ var lv=S.lv,e,ans,a,b,c,d;
+ if(lv=="easy"){a=rnd(15)+5;b=rnd(10)+2;if(rnd(2)){e=a+" + "+b;ans=a+b}else{e=a+" − "+b;ans=a-b}}
+ else if(lv=="medium"){
+  var m=rnd(3);a=rnd(10)+3;b=rnd(10)+3;
+  if(m==0){e=a+" × "+b;ans=a*b}
+  else if(m==1){a=rnd(30)+10;b=rnd(30)+10;c=rnd(9)+2;e=a+" + "+b+" − "+c;ans=a+b-c}
+  else{c=rnd(15)+3;e=a+" × "+b+" + "+c;ans=a*b+c}
+ }else{
+  var m2=rnd(3);a=rnd(12)+4;b=rnd(12)+4;c=rnd(9)+3;d=rnd(9)+3;
+  if(m2==0){e="("+a+" + "+b+") × "+c;ans=(a+b)*c}
+  else if(m2==1){e=a+" × "+b+" − "+c;ans=a*b-c}
+  else{e=a+" × "+b+" + "+c+" × "+d;ans=a*b+c*d}
+ }
+ $("stage").innerHTML='<div class="q">نتیجه را در ذهنت حساب کن</div><div class="big" dir="ltr">'+e+' = ?</div>'+optsHTML(choices(ans,lv));
+ bindOpts(ans);
+}
+function rMem(){
+ var cfg={easy:[3,4,2000],medium:[4,6,1600],hard:[6,10,1400]}[S.lv],n=cfg[0],k=cfg[1],ms=cfg[2];
+ var cells=[];for(var i=0;i<n*n;i++)cells.push(i);
+ var set=shuffle(cells).slice(0,k),sel=[];
+ var h='<div class="q" id="q">خانه‌های روشن را حفظ کن…</div><div class="grid" id="g" style="grid-template-columns:repeat('+n+',1fr)">';
+ cells.forEach(function(i){h+='<button class="cell'+(set.indexOf(i)>=0?' lit':'')+'" data-c="'+i+'"></button>'});
+ $("stage").innerHTML=h+'</div>';
+ var btns=$("g").querySelectorAll(".cell"),phase="show";
+ T1=setTimeout(function(){
+  btns.forEach(function(b){b.classList.remove("lit")});
+  $("q").textContent="حالا "+k+" خانه را که روشن بود بزن";phase="tap";
+ },ms);
+ btns.forEach(function(b){b.onclick=function(){
+  if(phase!="tap"||S.lock)return;var c=+b.dataset.c,p=sel.indexOf(c);
+  if(p>=0){sel.splice(p,1);b.classList.remove("sel")}else{sel.push(c);b.classList.add("sel")}
+  if(sel.length==k){
+   var ok=sel.every(function(x){return set.indexOf(x)>=0});
+   btns.forEach(function(bb){var c2=+bb.dataset.c;bb.classList.remove("sel");
+    if(set.indexOf(c2)>=0)bb.classList.add(sel.indexOf(c2)>=0?"right":"lit");
+    else if(sel.indexOf(c2)>=0)bb.classList.add("wrong")});
+   done(ok,"خانه‌های درست نشان داده شد");
+  }}});
+}
+function rOdd(){
+ var cfg={easy:[5,["🔴","🟠"]],medium:[6,["▲","△"]],hard:[8,["◐","◑"]]}[S.lv],n=cfg[0],pr=shuffle(cfg[1]),o=rnd(n*n);
+ var h='<div class="q">خانهٔ متفاوت را پیدا کن</div><div class="grid" id="g" style="grid-template-columns:repeat('+n+',1fr)">';
+ for(var i=0;i<n*n;i++)h+='<button class="cell" data-c="'+i+'" style="font-size:'+(n>6?1:n>5?1.2:1.5)+'rem">'+(i==o?pr[1]:pr[0])+'</button>';
+ $("stage").innerHTML=h+'</div>';
+ $("g").querySelectorAll(".cell").forEach(function(b){b.onclick=function(){
+  if(S.lock)return;var ok=+b.dataset.c===o;b.classList.add(ok?"right":"wrong");
+  if(!ok)$("g").querySelector('[data-c="'+o+'"]').classList.add("right");
+  done(ok,"خانهٔ متفاوت نشان داده شد")}});
+}
+function rStroop(){
+ var cols=S.lv=="hard"?COLORS:COLORS.slice(0,4),w=pick(cols),ink=pick(cols.filter(function(c){return c!==w})),tm={easy:0,medium:4000,hard:2500}[S.lv];
+ var h='<div class="q">رنگِ <b>نوشته</b> را بزن، نه معنی کلمه را</div>';
+ if(tm)h+='<div class="bar"><i style="animation:shrink '+tm+'ms linear forwards"></i></div>';
+ h+='<div class="big" style="color:'+ink[1]+'">'+w[0]+'</div><div class="opts">';
+ shuffle(cols).forEach(function(c){h+='<button data-n="'+c[0]+'">'+c[0]+'</button>'});
+ $("stage").innerHTML=h+'</div>';
+ $("stage").querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){
+  if(S.lock)return;done(b.dataset.n===ink[0],"رنگ درست: "+ink[0])}});
+ if(tm)T1=setTimeout(function(){done(false,"زمان تمام شد · رنگ درست: "+ink[0])},tm);
+}
+function strOpts(arr,ans,msg){
+ $("stage").insertAdjacentHTML("beforeend",'<div class="opts" dir="ltr">'+arr.map(function(v){return '<button data-s="'+v+'">'+v+'</button>'}).join("")+'</div>');
+ $("stage").querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){if(S.lock)return;done(b.dataset.s===ans,msg||"پاسخ درست: "+ans)}});
+}
+function rRev(){
+ var n={easy:4,medium:6,hard:8}[S.lv],ms={easy:2200,medium:2800,hard:3200}[S.lv],d=[],i;
+ for(i=0;i<n;i++)d.push(rnd(9)+1);
+ var ans=d.slice().reverse().join(""),set=[ans],g=0;
+ while(set.length<4&&g++<100){var x=ans.split(""),a=rnd(n),b=rnd(n),t=x[a];x[a]=x[b];x[b]=t;var v=x.join("");if(set.indexOf(v)<0)set.push(v)}
+ while(set.length<4)set.push(ans+set.length);
+ $("stage").innerHTML='<div class="q">این رقم‌ها را حفظ کن…</div><div class="big" dir="ltr">'+d.join(" ")+'</div>';
+ T1=setTimeout(function(){
+  $("stage").innerHTML='<div class="q">رقم‌ها را <b>از آخر به اول</b> بخوان؛ کدام درست است؟</div>';
+  strOpts(shuffle(set),ans);
+ },ms);
+}
+function patKey(g){return g.map(function(r){return r.join("")}).join("")}
+function rotG(g){var n=g.length,r=[],i,j;for(i=0;i<n;i++){r.push([]);for(j=0;j<n;j++)r[i].push(g[n-1-j][i])}return r}
+function mirG(g){return g.map(function(r){return r.slice().reverse()})}
+function patH(g){return '<div class="pat" style="grid-template-columns:repeat('+g.length+',1fr)">'+g.map(function(r){return r.map(function(v){return '<i'+(v?' class="on"':'')+'></i>'}).join("")}).join("")+'</div>'}
+function near(x){var y=x.map(function(r){return r.slice()}),a=[],b=[];y.forEach(function(r,i){r.forEach(function(v,j){(v?a:b).push([i,j])})});var p=pick(a),q=pick(b);y[p[0]][p[1]]=0;y[q[0]][q[1]]=1;return y}
+function rRot(){
+ var n={easy:3,medium:4,hard:5}[S.lv],k={easy:4,medium:6,hard:9}[S.lv],g=[],idx=[],i,j;
+ for(i=0;i<n;i++){g.push([]);for(j=0;j<n;j++){g[i].push(0);idx.push(i*n+j)}}
+ shuffle(idx).slice(0,k).forEach(function(c){g[Math.floor(c/n)][c%n]=1});
+ var tn=S.lv=="hard"?rnd(3)+1:1,turn=function(x,t){for(var q=0;q<t;q++)x=rotG(x);return x};
+ var cor=turn(g,tn),ck=patKey(cor),cand=[mirG(cor),turn(g,tn%3+1),mirG(g),near(cor)],opts=[cor],ks={},guard=0;
+ ks[ck]=1;
+ while(opts.length<4&&guard++<200){var c=cand.length?cand.shift():near(cor),kk=patKey(c);if(!ks[kk]){ks[kk]=1;opts.push(c)}}
+ opts=shuffle(opts);
+ $("stage").innerHTML='<div class="q">الگو را <b>'+["۹۰","۱۸۰","۲۷۰"][tn-1]+' درجه ساعت‌گرد</b> بچرخان؛ نتیجه کدام است؟</div><div style="max-width:110px;margin:0 auto 14px">'+patH(g)+'</div><div class="opts">'+opts.map(function(o){return '<button data-k="'+patKey(o)+'">'+patH(o)+'</button>'}).join("")+'</div>';
+ $("stage").querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){
+  if(S.lock)return;var good=b.dataset.k===ck;
+  $("stage").querySelectorAll("[data-k]").forEach(function(x){if(x.dataset.k===ck)x.classList.add("good")});
+  done(good,"پاسخ درست با خط سبز نشان داده شد")}});
+}
+function rLogic(){
+ var lv=S.lv,N={easy:3,medium:4,hard:5}[lv],nm=shuffle(["علی","رضا","سارا","مینا","پویا","نگار","کیان"]).slice(0,N),st=[],i;
+ for(i=0;i<N-1;i++){var A=nm[i],B=nm[i+1];st.push(lv=="easy"||rnd(2)?A+" از "+B+" بلندقدتر است.":B+" از "+A+" کوتاه‌قدتر است.")}
+ st=shuffle(st);
+ var qs=[["چه کسی از همه بلندقدتر است؟",0],["چه کسی از همه کوتاه‌قدتر است؟",N-1]];
+ if(lv=="hard")qs=[["چه کسی دومین نفر از نظر بلندی قد است؟",1],["چه کسی دقیقاً در وسط است؟",2],["چه کسی دومین نفر از آخر (از نظر بلندی) است؟",3]];
+ if(lv=="easy")qs=[qs[0]];
+ var q=pick(qs),ans=nm[q[1]];
+ $("stage").innerHTML='<div class="q" style="text-align:right">'+st.join("<br>")+'</div><div class="q"><b>'+q[0]+'</b></div>';
+ strOpts(shuffle(nm),ans);
+}
+function rSimon(){
+ var nc=S.lv=="hard"?6:4,len={easy:4,medium:6,hard:8}[S.lv],gap={easy:650,medium:500,hard:400}[S.lv],cols=COLORS.slice(0,nc),seq=[],i;
+ for(i=0;i<len;i++)seq.push(rnd(nc));
+ $("stage").innerHTML='<div class="q" id="q">دنبالهٔ چشمک‌زدن را ببین…</div><div class="grid" style="grid-template-columns:repeat('+(nc==4?2:3)+',1fr);max-width:'+(nc==4?220:300)+'px">'+cols.map(function(c,i){return '<button class="cell" data-c="'+i+'" style="background:'+c[1]+';opacity:.3"></button>'}).join("")+'</div>';
+ var b=$("stage").querySelectorAll(".cell"),phase="show",pos=0;
+ function step(j){
+  if(j>=len){phase="tap";$("q").textContent="حالا همان ترتیب را تکرار کن";return}
+  b[seq[j]].style.opacity=1;
+  T1=setTimeout(function(){b[seq[j]].style.opacity=.3;T1=setTimeout(function(){step(j+1)},gap/2)},gap);
+ }
+ T1=setTimeout(function(){step(0)},800);
+ b.forEach(function(x,idx){x.onclick=function(){
+  if(phase!="tap"||S.lock)return;
+  x.style.opacity=1;setTimeout(function(){x.style.opacity=.3},180);
+  if(idx!==seq[pos])return done(false,"ترتیب درست: "+seq.map(function(s){return cols[s][0]}).join("، "));
+  pos++;if(pos==len)done(true);
+ }});
+}
+function ev(nm,op){var v=[nm[0]],o=[],i;for(i=0;i<op.length;i++){if(op[i]=="×")v[v.length-1]*=nm[i+1];else{o.push(op[i]);v.push(nm[i+1])}}var r=v[0];for(i=0;i<o.length;i++)r=o[i]=="+"?r+v[i+1]:r-v[i+1];return r}
+function rOps(){
+ var lv=S.lv,nn={easy:2,medium:3,hard:4}[lv],O=["+","−","×"],combos=[],nums,tg,pk,same,g=0;
+ (function gen(p){if(p.length==nn-1){combos.push(p.slice());return}O.forEach(function(o){p.push(o);gen(p);p.pop()})})([]);
+ do{
+  nums=[];for(var i=0;i<nn;i++)nums.push(rnd(lv=="hard"?10:8)+2);
+  pk=pick(combos);tg=ev(nums,pk);
+  same=combos.filter(function(c){return ev(nums,c)===tg});
+ }while(same.length>1&&g++<500);
+ var others=shuffle(combos.filter(function(c){return c!==pk})).slice(0,3),
+  arr=shuffle([pk].concat(others)).map(function(c){return c.join(" ")}),ans=pk.join(" ");
+ $("stage").innerHTML='<div class="q">علامت‌های درست را پیدا کن<br><small>(ضرب قبل از جمع و تفریق حساب می‌شود)</small></div><div class="big" dir="ltr">'+nums.map(function(n,i){return n+(i<nn-1?" ? ":"")}).join("")+' = '+tg+'</div>';
+ strOpts(arr,ans);
+}
+function end(){
+ clr();
+ var l=S.Ln?Math.round(S.L/S.Ln*100):0,r=S.Rn?Math.round(S.R/S.Rn*100):0,b=best(S.lv,S.score);
+ var msg=Math.abs(l-r)<=17?"هر دو نیمکره متعادل عمل کردند. عالی!":(l>r?"بخش منطقی و محاسباتی قوی‌تر بود؛ حافظهٔ تصویری و تفاوت‌یابی را بیشتر تمرین کن.":"بخش تصویری و مکانی قوی‌تر بود؛ دنباله‌های عددی و محاسبهٔ ذهنی را بیشتر تمرین کن.");
+ var h='<h1>🏁 پایان بازی</h1><div class="card"><div class="big">'+S.score+' از ۲۰۰</div><div class="sub">سطح '+LV[S.lv].n+' · رکورد: '+b+'</div>'+
+ '<div class="meter"><span>🧠 چپ</span><div class="tr"><i style="width:'+l+'%;background:var(--left)"></i></div><b>'+l+'٪</b></div>'+
+ '<div class="meter"><span>🎨 راست</span><div class="tr"><i style="width:'+r+'%;background:var(--right)"></i></div><b>'+r+'٪</b></div>'+
+ '<p>'+msg+'</p><div class="row"><button id="again">دوباره همین سطح</button><button class="sec" id="mn">انتخاب سطح</button></div></div>';
+ $("app").innerHTML=h;
+ $("again").onclick=function(){start(S.lv)};$("mn").onclick=menu;
+}
+menu();
+</script>
+</body>
+</html>
